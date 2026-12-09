@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>MovieSite - What's playing and what people think</title>
 {% load static %}
   <!-- Bootstrap CSS + Bootstrap Icons -->
@@ -187,27 +188,29 @@
   </footer>
 
   <!-- ============ TRAILER MODAL ============ -->
-  <div class="modal fade" id="trailerModal" tabindex="-1" aria-labelledby="trailerTitle" aria-hidden="true">
-    <div class="modal-dialog modal-lg modal-dialog-centered">
-      <div class="modal-content bg-black">
-        <div class="modal-header border-0">
-          <h5 class="modal-title text-white display-font fs-3" id="trailerTitle">Trailer</h5>
-          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
-        </div>
-        <div class="modal-body p-0">
-          <div class="ratio ratio-16x9">
-            <!-- A sample clip stands in for the real trailer -->
-            <video id="trailerVideo" controls preload="metadata">
-              <source src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4" type="video/mp4">
-              <source src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.webm" type="video/webm">
-              Your browser doesn't support the video tag.
-            </video>
-          </div>
+<div class="modal fade" id="trailerModal" tabindex="-1" aria-labelledby="trailerTitle" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content bg-black">
+      <div class="modal-header border-0">
+        <h5 class="modal-title text-white display-font fs-3" id="trailerTitle">Trailer</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+
+      <div class="modal-body p-0">
+        <div class="ratio ratio-16x9">
+          <video id="trailerVideo" controls preload="metadata" class="d-none"></video>
+
+          <iframe id="trailerFrame"
+                  class="d-none"
+                  title="Movie trailer"
+                  referrerpolicy="strict-origin-when-cross-origin"
+                  allow="autoplay; encrypted-media; picture-in-picture"
+                  allowfullscreen></iframe>
         </div>
       </div>
     </div>
   </div>
-
+</div>
   <!-- ============ TOAST ============ -->
   <div class="toast-container position-fixed bottom-0 end-0 p-3">
     <div id="msgToast" class="toast align-items-center border-0 text-white" style="background: var(--night)" role="status" aria-live="polite" aria-atomic="true">
@@ -298,13 +301,24 @@ const movies = movieDataElement
     const hue = id => (id * 47) % 360;
     const avatarColor = name => `hsl(${(name.charCodeAt(0) * 37) % 360} 45% 38%)`;
 
-    function poster(movie, extra = '') {
-      return `
-        <div class="poster ${extra}" style="--hue:${hue(movie.id)}" aria-hidden="true">
-          <div class="poster-title">${esc(movie.title)}</div>
-          <div class="poster-year">${movie.year}</div>
-        </div>`;
+function poster(movie, extra = '') {
+    if (movie.poster) {
+        return `
+            <div class="poster ${extra}">
+                <img src="${esc(movie.poster)}"
+                     alt="${esc(movie.title)} poster"
+                     loading="lazy"
+                     style="width:100%;height:100%;object-fit:cover;display:block;">
+            </div>`;
     }
+
+    return `
+        <div class="poster ${extra}" style="--hue:${hue(movie.id)}">
+            <div class="poster-title">${esc(movie.title)}</div>
+            <div class="poster-year">${movie.year}</div>
+        </div>`;
+}
+
 
     function showToast(text) {
       document.getElementById('toastText').textContent = text;
@@ -365,6 +379,7 @@ const movies = movieDataElement
       document.getElementById('spotOverview').textContent = movie.overview;
       document.getElementById('spotReviews').href = `#/movie/${movie.id}`;
       document.getElementById('spotTrailer').dataset.title = movie.title;
+      document.getElementById('spotTrailer').dataset.trailer = movie.trailer || '';
 
       const big = document.getElementById('spotPoster');
       big.href = `#/movie/${movie.id}`;
@@ -541,7 +556,9 @@ const movies = movieDataElement
                 </div>
                 <p style="max-width:40rem;color:rgba(255,255,255,.82)">${esc(movie.overview)}</p>
                 <div class="d-flex flex-wrap gap-2 mt-3">
-                  <button type="button" class="btn btn-ghost" data-bs-toggle="modal" data-bs-target="#trailerModal" data-title="${esc(movie.title)}">
+                  <button type="button" class="btn btn-ghost" data-bs-toggle="modal" data-bs-target="#trailerModal"
+  data-title="${esc(movie.title)}"
+  data-trailer="${esc(movie.trailer || '')}">
                     <i class="bi bi-play-fill" aria-hidden="true"></i> Watch trailer
                   </button>
                   <button type="button" class="btn btn-ghost" id="watchBtn" aria-pressed="${saved}">
@@ -699,13 +716,59 @@ const movies = movieDataElement
         if (menu) menu.hide();
       }));
 
-    const trailerModal = document.getElementById('trailerModal');
-    trailerModal.addEventListener('show.bs.modal', e => {
-      document.getElementById('trailerTitle').textContent = `${e.relatedTarget.dataset.title}: trailer`;
-    });
-    trailerModal.addEventListener('hidden.bs.modal', () => {
-      document.getElementById('trailerVideo').pause();
-    });
+
+const trailerModal = document.getElementById('trailerModal');
+const trailerVideo = document.getElementById('trailerVideo');
+const trailerFrame = document.getElementById('trailerFrame');
+
+function getYouTubeEmbedUrl(url) {
+    try {
+        const parsed = new URL(url);
+        let videoId = '';
+
+        if (parsed.hostname.includes('youtu.be')) {
+            videoId = parsed.pathname.split('/').filter(Boolean)[0] || '';
+        } else if (parsed.hostname.includes('youtube.com')) {
+            if (parsed.pathname === '/watch') {
+                videoId = parsed.searchParams.get('v') || '';
+            } else if (parsed.pathname.startsWith('/embed/')) {
+                videoId = parsed.pathname.split('/')[2] || '';
+            } else if (parsed.pathname.startsWith('/shorts/')) {
+                videoId = parsed.pathname.split('/')[2] || '';
+            }
+        }
+
+        return videoId
+            ? `https://www.youtube.com/embed/${encodeURIComponent(videoId)}?autoplay=1&rel=0`
+            : '';
+
+    } catch (error) {
+        return '';
+    }
+}
+
+trailerModal.addEventListener('show.bs.modal', function(e) {
+    const button = e.relatedTarget;
+    const url = button.dataset.trailer || '';
+
+    document.getElementById('trailerTitle').textContent =
+        button.dataset.title + ': trailer';
+
+    const youtubeUrl = getYouTubeEmbedUrl(url);
+
+    if (youtubeUrl) {
+        trailerFrame.src = youtubeUrl;
+        trailerFrame.classList.remove('d-none');
+        trailerVideo.classList.add('d-none');
+    }
+});
+
+trailerModal.addEventListener('hidden.bs.modal', function() {
+    trailerFrame.src = '';
+    trailerVideo.pause();
+    trailerVideo.removeAttribute('src');
+});
+
 
     // Start up
     buildChips();
