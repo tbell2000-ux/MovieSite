@@ -1,74 +1,90 @@
+
 {% extends "base.html" %}
 {% load static %}
 
+{% block content %}
 
+{{ movie_data|json_script:"movie-data" }}
 
- {% block content %}
- 
- <div id="homePage">
+<div id="homePage">
 
-    <!-- ============ SPOTLIGHT HERO ============ -->
+    <!-- SPOTLIGHT HERO -->
     <header class="spot" id="spot">
-      <div class="container">
-        <div class="row align-items-center g-4 g-lg-5">
-          <div class="col-md-7">
-            <div class="spot-reason" id="spotReason"></div>
-            <h1 class="spot-title" id="spotTitle"></h1>
-            <div class="spot-meta" id="spotMeta"></div>
-            <div class="d-flex align-items-center gap-3 mb-3" id="spotScore"></div>
-            <p class="spot-overview" id="spotOverview"></p>
-            <div class="d-flex flex-wrap gap-2 mt-4">
-              <a class="btn btn-seat btn-lg px-4" id="spotReviews" href="#">Read reviews and rate</a>
-              <button type="button" class="btn btn-ghost btn-lg px-4" data-bs-toggle="modal" data-bs-target="#trailerModal" id="spotTrailer">
-                <i class="bi bi-play-fill" aria-hidden="true"></i> Watch trailer
-              </button>
-            </div>
-          </div>
-          <div class="col-md-5">
-            <a class="spot-poster" id="spotPoster" href="#" aria-hidden="true" tabindex="-1"></a>
-          </div>
-        </div>
+        <div class="container">
+            <div class="row align-items-center g-4 g-lg-5">
+                <div class="col-md-7">
+                    <div class="spot-reason" id="spotReason"></div>
+                    <h1 class="spot-title" id="spotTitle"></h1>
+                    <div class="spot-meta" id="spotMeta"></div>
+                    <div class="d-flex align-items-center gap-3 mb-3" id="spotScore"></div>
+                    <p class="spot-overview" id="spotOverview"></p>
 
-        <!-- Featured this week: staff picks, then trending (see featuredThisWeek() in the script) -->
-        <div class="strip-head">
-          <h2>Featured this week</h2>
-          <p>Staff picks first, then the movies with the most reviews in the last 7 days</p>
+                    <div class="d-flex flex-wrap gap-2 mt-4">
+                        <a class="btn btn-seat btn-lg px-4" id="spotReviews" href="#">
+                            Read reviews and rate
+                        </a>
+
+                        <button
+                            type="button"
+                            class="btn btn-ghost btn-lg px-4"
+                            data-bs-toggle="modal"
+                            data-bs-target="#trailerModal"
+                            id="spotTrailer">
+                            <i class="bi bi-play-fill" aria-hidden="true"></i>
+                            Watch trailer
+                        </button>
+                    </div>
+                </div>
+
+                <div class="col-md-5">
+                    <a class="spot-poster" id="spotPoster" href="#" aria-hidden="true" tabindex="-1"></a>
+                </div>
+            </div>
+
+            <div class="strip-head">
+                <h2>Featured this week</h2>
+                <p>Staff picks first, then the movies with the most reviews in the last 7 days</p>
+            </div>
+
+            <div class="spot-strip" id="spotStrip" role="group" aria-label="Featured this week"></div>
         </div>
-        <div class="spot-strip" id="spotStrip" role="group" aria-label="Featured this week"></div>
-      </div>
     </header>
 
-    <!-- ============ BROWSE: filter chips + poster grid ============ -->
+    <!-- BROWSE MOVIES -->
     <section class="browse" id="browse">
-      <div class="container">
-        <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
-          <div>
-            <h2 class="mb-1">Browse movies</h2>
-            <p class="text-slate mb-0" id="resultCount"></p>
-          </div>
-          <div class="chips" id="genreChips" aria-label="Filter by genre"></div>
+        <div class="container">
+            <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+                <div>
+                    <h2 class="mb-1">Browse movies</h2>
+                    <p class="text-slate mb-0" id="resultCount"></p>
+                </div>
+
+                <div class="chips" id="genreChips" aria-label="Filter by genre"></div>
+            </div>
+
+            <div class="row g-4 row-cols-2 row-cols-sm-3 row-cols-lg-5" id="movieGrid"></div>
         </div>
-        <div class="row g-4 row-cols-2 row-cols-sm-3 row-cols-lg-5" id="movieGrid"></div>
-      </div>
     </section>
 
-    <!-- ============ TOP RATED + LATEST REVIEWS ============ -->
+    <!-- TOP RATED AND LATEST REVIEWS -->
     <section class="lower" id="top-rated">
-      <div class="container">
-        <div class="row g-5">
-          <div class="col-lg-6">
-            <h2 class="mb-1">Top rated</h2>
-            <p class="text-slate">Ranked by the average of every member's rating.</p>
-            <ol class="list-unstyled mb-0" id="topList"></ol>
-          </div>
-          <div class="col-lg-6">
-            <h2 class="mb-1">Latest reviews</h2>
-            <p class="text-slate">What members wrote most recently.</p>
-            <div id="latestReviews"></div>
-          </div>
+        <div class="container">
+            <div class="row g-5">
+                <div class="col-lg-6">
+                    <h2 class="mb-1">Top rated</h2>
+                    <p class="text-slate">Ranked by the average of every member's rating.</p>
+                    <ol class="list-unstyled mb-0" id="topList"></ol>
+                </div>
+
+                <div class="col-lg-6">
+                    <h2 class="mb-1">Latest reviews</h2>
+                    <p class="text-slate">What members wrote most recently.</p>
+                    <div id="latestReviews"></div>
+                </div>
+            </div>
         </div>
-      </div>
     </section>
-  </div>
-  {% endblock %}
-  
+
+</div>
+
+{% endblock %}

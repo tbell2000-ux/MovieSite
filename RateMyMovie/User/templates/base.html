@@ -227,28 +227,12 @@
     const ME = 'you';   // the "logged-in" user in this demo
 
     // featured: true = a staff pick (Django: an is_featured checkbox in the admin)
-    const movies = [
-      { id: 1,  title: 'Inception', year: 2010, runtime: '2h 28m', genres: ['Sci-Fi', 'Thriller'],
-        overview: "A thief who steals secrets from people's dreams is offered one last job: planting an idea instead." },
-      { id: 2,  title: 'Spirited Away', year: 2001, runtime: '2h 5m', genres: ['Animation', 'Fantasy'], featured: true,
-        overview: 'A ten-year-old girl wanders into a world of spirits and must work in a bathhouse to free her parents.' },
-      { id: 3,  title: 'The Matrix', year: 1999, runtime: '2h 16m', genres: ['Sci-Fi', 'Action'],
-        overview: 'A hacker learns that the world he lives in is a simulation, and joins the people fighting it.' },
-      { id: 4,  title: 'Parasite', year: 2019, runtime: '2h 12m', genres: ['Thriller', 'Drama'],
-        overview: 'A poor family schemes its way into the household of a wealthy one, until a secret in the basement surfaces.' },
-      { id: 5,  title: 'The Grand Budapest Hotel', year: 2014, runtime: '1h 39m', genres: ['Comedy', 'Drama'], featured: true,
-        overview: 'A legendary concierge and his young lobby boy are drawn into the theft of a priceless painting.' },
-      { id: 6,  title: 'Mad Max: Fury Road', year: 2015, runtime: '2h', genres: ['Action', 'Sci-Fi'],
-        overview: 'In a desert wasteland, a rebel driver and a drifter flee a warlord across hundreds of miles of sand.' },
-      { id: 7,  title: 'Coco', year: 2017, runtime: '1h 45m', genres: ['Animation', 'Family'],
-        overview: 'A boy who dreams of becoming a musician crosses into the Land of the Dead to find his great-great-grandfather.' },
-      { id: 8,  title: 'Get Out', year: 2017, runtime: '1h 44m', genres: ['Horror', 'Thriller'],
-        overview: "A young man visits his girlfriend's family for the weekend and finds that their welcome hides something." },
-      { id: 9,  title: 'La La Land', year: 2016, runtime: '2h 8m', genres: ['Drama', 'Romance'],
-        overview: 'A jazz pianist and an aspiring actress fall in love while chasing their dreams in Los Angeles.' },
-      { id: 10, title: 'Interstellar', year: 2014, runtime: '2h 49m', genres: ['Sci-Fi', 'Drama'],
-        overview: "With Earth's crops failing, a former pilot leads a mission through a wormhole to find humanity a new home." },
-    ];
+// Load movies from the Django database
+const movieDataElement = document.getElementById('movie-data');
+
+const movies = movieDataElement
+    ? JSON.parse(movieDataElement.textContent)
+    : [];
 
     // Review dates as 'YYYY-MM-DD'. daysAgo() keeps this demo fresh whenever you open it:
     // most reviews are 1-3 days old, Inception's are 12 days old (so it isn't "trending").
